@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f4">
+  <meta name="description" content="An interactive, beginner-friendly guide to process control: process models, transfer functions, dynamic response, and identification.">
+  <title>Process Control — An Interactive Field Guide</title>
+  <link rel="stylesheet" href="first.css">
+</head>
+<body>
+  <a class="skip-link" href="#lesson">Skip to lesson</a>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Process Control Field Guide home">
+      <span class="brand-mark" aria-hidden="true">∿</span>
+      <span>FIELD NOTES <span class="brand-divider">/</span> PROCESS CONTROL</span>
+    </a>
+    <div class="topbar-meta"><span class="status-dot"></span> A hands-on learning guide</div>
+  </header>
+
+  <div class="page-layout">
+    <aside class="sidebar" aria-label="Course navigation">
+      <div class="course-label">YOUR LEARNING PATH</div>
+      <label class="search-wrap">
+        <span aria-hidden="true">⌕</span>
+        <input id="chapter-search" type="search" placeholder="Find a lesson..." autocomplete="off" aria-label="Find a lesson">
+        <kbd>/</kbd>
+      </label>
+      <nav id="chapter-nav" class="chapter-nav" aria-label="Lessons"></nav>
+      <div class="sidebar-bottom">
+        <div class="progress-label"><span>COURSE PROGRESS</span><strong id="progress-count">0 / 7</strong></div>
+        <div class="progress-track" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0">
+          <span id="progress-fill"></span>
+        </div>
+        <p>Progress is saved on this device.</p>
+      </div>
+    </aside>
+
+    <main id="lesson" class="lesson-area" tabindex="-1">
+      <div id="lesson-content"></div>
+      <footer class="lesson-footer">
+        <span>Original explanations and practice inspired by standard process-control concepts.</span>
+        <span>Learn the behavior. Then tune the response.</span>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const lessons = [
+      {
+        id: "ch1",
+        chapter: "01",
+        part: "PART I · FOUNDATIONS",
+        title: "What is process control?",
+        subtitle: "The practical art of keeping a changing process near a desired outcome.",
+        time: "8 MIN",
+        intro: "A process is a set of connected operations that transforms materials or energy. A control system measures what is happening, compares it with what should happen, and adjusts the process to reduce the difference.",
+        sections: `
+          <section class="lesson-section">
+            <div class="section-kicker">01 / THE BIG PICTURE</div>
+            <h2>Why control a process?</h2>
+            <p>Real plants do not sit still. Feed composition changes, equipment wears, and demand shifts. Process control helps keep a plant <strong>safe</strong>, <strong>stable</strong>, <strong>on specification</strong>, and <strong>efficient</strong> despite those changes.</p>
+            <div class="callout"><span class="callout-icon">↗</span><div><strong>Think of a shower.</strong><p>You want a comfortable outlet temperature. The hot- and cold-water valves affect it; your hand senses the result; you adjust the valves. That everyday loop contains the essentials of feedback control.</p></div></div>
+          </section>
+          <section class="lesson-section">
+            <div class="section-kicker">02 / CONTROL LOOP ANATOMY</div>
+            <h2>Four variables to recognize</h2>
+            <div class="variable-grid">
+              <article class="variable-card"><span class="var-tag cv">CV</span><h3>Controlled variable</h3><p>The quantity we want to keep near its target, such as product temperature or tank level.</p></article>
+              <article class="variable-card"><span class="var-tag mv">MV</span><h3>Manipulated variable</h3><p>The adjustable input used to influence the CV, such as a valve opening or heater duty.</p></article>
+              <article class="variable-card"><span class="var-tag dv">DV</span><h3>Disturbance variable</h3><p>An outside influence that changes the process, such as feed temperature or flow.</p></article>
+              <article class="variable-card"><span class="var-tag sp">SP</span><h3>Set point</h3><p>The desired value for the controlled variable. The controller acts on the difference from it.</p></article>
+            </div>
+            <div class="diagram-card">
+              <div class="diagram-title">A BASIC FEEDBACK LOOP</div>
+              <div class="loop-diagram" role="img" aria-label="Set point enters a controller, which adjusts a valve and process. A sensor measures the output and sends feedback to the controller. A disturbance also enters the process.">
+                <div class="loop-node">Target<span>set point</span></div><span class="loop-arrow">→</span>
+                <div class="loop-node controller">Controller<span>compares & acts</span></div><span class="loop-arrow">→</span>
+                <div class="loop-node">Valve<span>manipulated input</span></div><span class="loop-arrow">→</span>
+                <div class="loop-node process">Process<span>output changes</span></div>
+                <div class="feedback-line"><span>← sensor measures output and reports it back to the controller</span></div>
+                <div class="disturbance-label">disturbance ↘</div>
+              </div>
+              <p class="diagram-caption">The controller uses the measured output to decide what action to take next.</p>
+            </div>
+          </section>
+          <section class="lesson-section">
+            <div class="section-kicker">03 / TWO WAYS TO RESPOND</div>
+            <h2>Feedback and feedforward</h2>
+            <div class="compare-grid">
+              <article class="compare-card"><div class="compare-heading"><span class="mini-icon">↺</span><h3>Feedback</h3></div><p>Waits until the measured CV moves away from its target, then corrects the error. It handles unknown or unmeasured disturbances, but action comes after an effect is observed.</p><span class="badge">Corrects what it sees</span></article>
+              <article class="compare-card"><div class="compare-heading"><span class="mini-icon">⇢</span><h3>Feedforward</h3></div><p>Measures a disturbance and adjusts before it has fully affected the CV. It can act early, but needs a useful disturbance measurement and a reasonable process model.</p><span class="badge">Anticipates what it measures</span></article>
+            </div>
+            <p class="small-note">They are often combined: feedforward handles a measured disturbance early, while feedback corrects the remaining error.</p>
+          </section>
+          <section class="lesson-section">
+            <div class="section-kicker">04 / A PLANT-WIDE VIEW</div>
+            <h2>Control has layers</h2>
+            <p>Fast equipment loops sit near the process. Above them, operators supervise units and production plans. At higher levels, scheduling and business decisions shape what the plant is asked to produce. A good design connects these layers without asking one controller to solve every problem.</p>
+            <div class="level-stack"><div><b>3</b><span>Planning & optimization</span><small>What should the plant make?</small></div><div><b>2</b><span>Supervisory / unit control</span><small>How should this unit operate?</small></div><div><b>1</b><span>Regulatory control</span><small>Keep key variables steady.</small></div><div><b>0</b><span>Process & equipment</span><small>Where materials and energy flow.</small></div></div>
+          </section>`,
+        quiz: [
+          { question: "A feed temperature changes without warning. The product temperature sensor detects a shift, and the controller adjusts steam. Which strategy is doing the correcting?", options: ["Feedback", "Feedforward only", "Production scheduling"], correct: 0, explain: "The controller reacts to the measured output error, so this is feedback." },
+          { question: "In a tank-level loop, the controller changes the outlet valve to keep level on target. What is the manipulated variable?", options: ["Tank level", "Outlet valve position", "Level set point"], correct: 1, explain: "The valve position is the input the controller can adjust. Tank level is the controlled variable." }
+        ]
+      },
+      {
+        id: "ch2",
+        chapter: "02",
+        part: "PART I · FOUNDATIONS",
+        title: "Building a process model",
+        subtitle: "Turn physical reasoning into equations that explain how a process changes.",
+        time: "10 MIN",
+        intro: "A process model is a simplified mathematical description of how inputs, disturbances, and stored material or energy shape outputs over time. The goal is not to describe every molecule; it is to capture the behavior needed for a decision.",
+        sections: `
+          <section class="lesson-section">
+            <div class="section-kicker">01 / START WITH A BALANCE</div><h2>What goes in must go somewhere</h2>
+            <p>Conservation laws are the backbone of many process models. For a quantity that can accumulate inside a system:</p>
+            <div class="equation-card"><div class="equation">Accumulation = In − Out + Generation − Consumption</div><span>Choose the quantity first: mass, component, energy, or another conserved property.</span></div>
+            <p>For total mass, chemical generation and consumption are zero. For a reacting component, reaction may create or consume that component. A useful model starts by stating which balance is being written.</p>
+          </section>
+          <section class="lesson-section">
+            <div class="section-kicker">02 / WORKED EXAMPLE</div><h2>A well-mixed blending tank</h2>
+            <p>Imagine a tank whose contents are mixed uniformly. Liquid enters at flow rate <em>F</em><sub>in</sub> with concentration <em>C</em><sub>in</sub>, and leaves at <em>F</em><sub>out</sub> with tank concentration <em>C</em>. The component balance is:</p>
+            <div class="equation-card"><div class="equation">d(VC)/dt = F<sub>in</sub>C<sub>in</sub> − F<sub>out</sub>C</div><span>Assumptions: perfect mixing, constant density, no reaction. V is liquid volume.</span></div>
+            <p>The left side describes how much component accumulates. The inlet term brings component in; the outlet term removes it at the tank concentration because of the perfect-mixing assumption.</p>
+            <div class="callout"><span class="callout-icon">i</span><div><strong>Steady state is a special case.</strong><p>At steady state, accumulation is zero. But when an input changes, the tank takes time to respond. That transient behavior is exactly why dynamic models matter.</p></div></div>
+          </section>
+          <section class="lesson-section">
+            <div class="section-kicker">03 / MODELING CHECKLIST</div><h2>Be explicit about the system</h2>
+            <div class="step-list"><div><b>1</b><p><strong>Draw the boundary.</strong> Decide what is inside the system and identify every stream or energy flow crossing it.</p></div><div><b>2</b><p><strong>Name variables and units.</strong> Separate states (stored quantities), inputs, outputs, and disturbances.</p></div><div><b>3</b><p><strong>Write conservation equations.</strong> Use the appropriate mass, component, or energy balance.</p></div><div><b>4</b><p><strong>State assumptions.</strong> Constant volume? Perfect mixing? Negligible heat loss? Every simplification has a scope.</p></div><div><b>5</b><p><strong>Check degrees of freedom.</strong> Count unknowns and independent equations; specify enough conditions to determine the model.</p></div><div><b>6</b><p><strong>Check units and limits.</strong> Each equation must be dimensionally consistent and behave sensibly at steady state.</p></div></div>
+          </section>
+          <section class="lesson-section">
+            <div class="section-kicker">04 / FROM EQUATIONS TO INSIGHT</div><h2>Why simulate?</h2>
+            <p>When equations are too complicated to solve by hand, numerical simulation calculates the process state step by step. A simulation can compare operating scenarios, test a controller safely, and reveal whether a proposed change is too slow or too aggressive.</p>
+            <div class="insight-strip"><span>MODEL</span><b>→</b><span>SIMULATE</span><b>→</b><span>CHECK AGAINST REALITY</span><b>→</b><span>REFINE</span></div>
+            <p class="small-note">A model is useful only for the questions it represents well. Validate it against physical understanding and, where possible, plant measurements.</p>
+          </section>`,
+        quiz: [
+          { question: "A liquid tank has constant volume and no chemical reaction. Which term is zero in its total-mass balance?", options: ["Inlet flow", "Outlet flow", "Generation and consumption"], correct: 2, explain: "Total mass is conserved by the process: it is neither generated nor consumed by reaction." },
+          { question: "Why does a perfectly mixed tank's outlet concentration equal the tank concentration?", options: ["The outlet stream has the same composition as the uniform tank contents", "The inlet concentration never changes", "The tank has no accumulation"], correct: 0, explain: "Perfect mixing means concentration is uniform throughout, including at the outlet." }
+        ]
+      },
+      {
+        id: "ch3",
+        chapter: "03",
+        part: "PART II · DYNAMIC BEHAVIOR",
+        title: "Laplace transforms",
+        subtitle: "Turn differential equations into algebra that is easier to solve.",
+        time: "9 MIN",
+        intro: "The Laplace transform is a mathematical tool for analyzing time-dependent processes. It converts derivatives into algebraic expressions in s, making it easier to solve linear differential equations and understand process responses.",
+        sections: `
+          <section class="lesson-section">
+            <div class="section-kicker">01 / THE CORE IDEA</div><h2>Move between time and the s-domain</h2>
+            <p>For a time signal f(t), its Laplace transform F(s) is defined as:</p>
+            <div class="equation-card equation-feature"><div class="equation">F(s) = ℒ{f(t)} = ∫<sub>0</sub><sup>∞</sup> f(t)e<sup>−st</sup> dt</div><span>f(t) describes behavior over time; F(s) represents the same signal in the s-domain.</span></div>
+            <p>The transform is useful because differentiation in time becomes multiplication by s, plus terms that account for the initial condition:</p>
+            <div class="equation-card"><div class="equation">ℒ{dy/dt} = sY(s) − y(0)</div><span>If the initial value is zero, the derivative transforms to sY(s).</span></div>
+            <p>For a second derivative, the initial position and initial rate both appear: ℒ{d²y/dt²} = s²Y(s) − sy(0) − y′(0). For transfer-function analysis, we usually focus on deviations from steady state and set initial deviations to zero.</p>
+          </section>
+          <section class="lesson-section">
+            <div class="section-kicker">02 / BUILD A SMALL TRANSFORM TOOLBOX</div><h2>Common signals and their transforms</h2>
+            <div class="term-grid">
+              <div><b>Unit step, 1</b><p>ℒ{1} = 1/s. A constant signal beginning at t = 0.</p></div>
+              <div><b>Ramp, t</b><p>ℒ{t} = 1/s². A signal that increases steadily with time.</p></div>
+              <div><b>Exponential, e<sup>−at</sup></b><p>ℒ{e<sup>−at</sup>} = 1/(s + a), for a &gt; 0.</p></div>
+              <div><b>Sine, sin(ωt)</b><p>ℒ{sin(ωt)} = ω/(s² + ω²).</p></div>
+            </div>
+            <p class="small-note">The transform is linear: the transform of a sum is the sum of the transforms, and constant multipliers can be carried through.</p>
+          </section>
+          <section class="lesson-section">
+            <div class="section-kicker">03 / A PROCESS EXAMPLE</div><h2>Solve a first-order response</h2>
+            <p>Consider a first-order process after a lasting input step Δu:</p>
+            <div class="equation-card"><div class="equation">τ dy/dt + y = KΔu, &nbsp; y(0) = 0</div><span>Here y is the output deviation, K is steady-state gain, and τ is the time constant.</span></div>
+            <p>Transform both sides. The input step has transform Δu/s; the zero initial condition removes the extra starting-value term:</p>
+            <div class="equation-card"><div class="equation">(τs + 1)Y(s) = KΔu/s</div><span>Rearrange to get Y(s) = KΔu / [s(τs + 1)].</span></div>
+            <p>Use partial fractions to rewrite the expression as pieces with familiar inverse transforms:</p>
+            <div class="equation-card equation-feature"><div class="equation">Y(s) = KΔu [1/s − τ/(τs + 1)]</div><span>Taking the inverse transform gives y(t) = KΔu(1 − e<sup>−t/τ</sup>).</span></div>
+            <p>The result starts at zero and approaches KΔu. The transform method turns the differential equation into algebra; the inverse transform brings the answer back to a time response we can interpret.</p>
+          </section>
+          <section class="lesson-section">
+            <div class="section-kicker">04 / WHY PARTIAL FRACTIONS HELP</div><h2>Break a complicated expression into familiar pieces</h2>
+            <p>After transforming a differential equation, Y(s) is often a ratio of polynomials. Partial-fraction expansion rewrites that ratio as a sum of simpler terms whose inverse transforms are known. Each term corresponds to a component of the time response.</p>
+            <div class="callout"><span class="callout-icon">↔</span><div><strong>Initial conditions still matter.</strong><p>When solving a general differential equation, keep the initial-condition terms from the derivative transforms. Transfer functions use zero initial conditions so they describe the input-output dynamics alone.</p></div></div>
+          </section>`,
+        quiz: [
+          { question: "For y(0) = 0, what is the Laplace transform of dy/dt?", options: ["sY(s)", "Y(s)/s", "s + Y(s)"], correct: 0, explain: "In general ℒ{dy/dt} = sY(s) − y(0). With y(0) = 0, this becomes sY(s)." },
+          { question: "Why use partial fractions when solving for Y(s)?", options: ["To split it into simpler terms with known inverse transforms", "To change the process gain", "To remove the initial conditions from any differential equation"], correct: 0, explain: "Partial fractions express a rational function as simpler pieces that can be transformed back to time-domain responses." }
+        ]
+      },
+      {
+        id: "ch4",
+        chapter: "04",
+        part: "PART II · DYNAMIC BEHAVIOR",
+        title: "Transfer functions & linear models",
+        subtitle: "A compact language for predicting how inputs shape process outputs.",
+        time: "9 MIN",
+        intro: "A transfer function describes the input-output behavior of a linear, time-invariant model in the Laplace domain, assuming zero initial conditions. It lets us reason about gain, speed, and combinations of process elements.",
+        sections: `
+          <section class="lesson-section">
+            <div class="section-kicker">01 / THE INPUT-OUTPUT MAP</div><h2>From differential equation to transfer function</h2>
+            <p>For deviations from a steady operating point, a simple first-order process might obey:</p>
+            <div class="equation-card"><div class="equation">τ dy′/dt + y′ = K u′</div><span>y′ and u′ are changes from the nominal values; τ is a time constant and K is steady-state gain.</span></div>
+            <p>Taking the Laplace transform with zero initial conditions gives the transfer function:</p>
+            <div class="equation-card equation-feature"><div class="equation">G(s) = Y′(s) / U′(s) = K / (τs + 1)</div><span>It encodes the process response to any suitable input—not just one specific experiment.</span></div>
+            <div class="term-grid"><div><b>Gain K</b><p>How much the output ultimately changes per unit input change. Units are output units / input units.</p></div><div><b>Time constant τ</b><p>How quickly the response moves. After one τ, a first-order step response has completed about 63% of its total change.</p></div></div>
+          </section>
+          <section class="lesson-section">
+            <div class="section-kicker">02 / LINEARITY IN PRACTICE</div><h2>Why use deviation variables?</h2>
+            <p>Many physical processes are nonlinear: doubling an input might not double the output everywhere. Near a chosen operating point, a smooth nonlinear relationship can often be approximated by a straight line. The approximation is local, so it is most trustworthy for modest changes around that point.</p>
+            <div class="equation-card"><div class="equation">f(x) ≈ f(x₀) + f′(x₀)(x − x₀)</div><span>A tangent-line approximation near x₀. The slope f′(x₀) acts like a local gain.</span></div>
+            <p>Using deviations removes the steady-state offset and focuses on changes. For multiple inputs in a linear model, superposition lets us add the individual output effects.</p>
+          </section>
+          <section class="lesson-section">
+            <div class="section-kicker">03 / CONNECTING ELEMENTS</div><h2>Series and parallel connections</h2>
+            <div class="compare-grid"><article class="compare-card"><div class="compare-heading"><span class="mini-icon">→</span><h3>Series</h3></div><p>The output of one element feeds the next. Their transfer functions multiply: <strong>G<sub>total</sub> = G₁G₂</strong>.</p><span class="badge">Think: sensor → controller → valve</span></article><article class="compare-card"><div class="compare-heading"><span class="mini-icon">∥</span><h3>Parallel</h3></div><p>Several paths respond to the same input and their outputs add: <strong>G<sub>total</sub> = G₁ + G₂</strong>.</p><span class="badge">Think: independent effects add up</span></article></div>
+            <p class="small-note">These simple rules assume linear models and compatible signal definitions. A feedback connection needs its own closed-loop analysis.</p>
+          </section>`,
+        quiz: [
+          { question: "A first-order process has K = 3 °C per unit input and τ = 5 min. What steady output change is predicted for a lasting +2-unit input step?", options: ["+1.5 °C", "+6 °C", "+10 °C"], correct: 1, explain: "At steady state, change = K × input change = 3 × 2 = 6 °C." },
+          { question: "What does a first-order time constant tell you?", options: ["The final output value", "The approximate speed of the response", "The units of the input"], correct: 1, explain: "The time constant measures response speed; about 63% of the total step change occurs after one τ." }
+        ]
+      },
+      {
+        id: "ch5",
+        chapter: "05",
+        part: "PART II · DYNAMIC BEHAVIOR",
+        title: "Reading a process response",
+        subtitle: "Learn the shapes that reveal how a process behaves over time.",
+        time: "10 MIN",
+        intro: "A process response is its output over time after an input changes. The curve's final value, speed, and shape tell us a great deal about the system—even before we design a controller.",
+        sections: `
+          <section class="lesson-section">
+            <div class="section-kicker">01 / COMMON TEST SIGNALS</div><h2>Simple inputs, revealing responses</h2>
+            <div class="signal-grid"><div><span class="signal-icon">⌜</span><b>Step</b><p>A sudden lasting change. Useful for measuring gain and response speed.</p></div><div><span class="signal-icon">／</span><b>Ramp</b><p>A steadily changing input. Reveals tracking and accumulation behavior.</p></div><div><span class="signal-icon">∿</span><b>Sinusoid</b><p>A repeating input. Shows how much the process attenuates and delays different frequencies.</p></div></div>
+            <p>For a safe experiment, the input should be large enough to distinguish from noise but small enough to stay within the process's safe operating region.</p>
+          </section>
+          <section class="lesson-section">
+            <div class="section-kicker">02 / TRY IT</div><h2>Explore a first-order step response</h2>
+            <p>Adjust the process gain, time constant, and input step. Notice that gain changes the final response size, while the time constant changes how quickly it gets there.</p>
+            <div class="simulator">
+              <div class="simulator-head"><div><span class="live-dot"></span><strong>FIRST-ORDER PROCESS</strong></div><span class="sim-tag">y(t) = KΔu (1 − e<sup>−t/τ</sup>)</span></div>
+              <div class="control-grid">
+                <label>Gain, K <output id="gain-value">2.0</output><input id="gain-slider" type="range" min="0.5" max="4" step="0.1" value="2" aria-label="Process gain"></label>
+                <label>Time constant, τ <output id="tau-value">4.0 min</output><input id="tau-slider" type="range" min="1" max="10" step="0.5" value="4" aria-label="Time constant in minutes"></label>
+                <label>Input step, Δu <output id="step-value">1.0</output><input id="step-slider" type="range" min="0.5" max="3" step="0.1" value="1" aria-label="Input step size"></label>
+              </div>
+              <div class="chart-wrap"><svg id="response-chart" viewBox="0 0 640 230" role="img" aria-label="First-order process step response chart"></svg></div>
+              <div id="sim-summary" class="sim-summary" aria-live="polite"></div>
+            </div>
+          </section>
+          <section class="lesson-section">
+            <div class="section-kicker">03 / THREE USEFUL RESPONSE SHAPES</div><h2>First order, second order, and integrating</h2>
+            <div class="response-cards"><article><div class="response-line first-line"></div><h3>First order</h3><p>Moves smoothly toward a new steady value. One time constant sets the characteristic speed.</p></article><article><div class="response-line second-line"></div><h3>Second order</h3><p>May rise smoothly, overshoot, and oscillate. Damping describes how quickly oscillations die away.</p></article><article><div class="response-line ramp-line"></div><h3>Integrating</h3><p>Can keep ramping while an input persists; it does not settle to a finite new value for a sustained step.</p></article></div>
+            <div class="callout"><span class="callout-icon">!</span><div><strong>Do not confuse speed and gain.</strong><p>A large time constant means slow response. A large gain means a large eventual change. They describe different things.</p></div></div>
+          </section>`,
+        quiz: [
+          { question: "For a first-order process, what fraction of the final change has happened after one time constant?", options: ["About 10%", "About 63%", "Exactly 100%"], correct: 1, explain: "The response fraction is 1 − e⁻¹ ≈ 0.632, or about 63%." },
+          { question: "An integrating process receives a sustained positive step input. What is a typical output behavior?", options: ["It ramps rather than settling to a new finite value", "It instantly reaches a fixed value", "It always oscillates"], correct: 0, explain: "An ideal integrator accumulates the sustained input, so its output continues to change." }
+        ]
+      },
+      {
+        id: "ch6",
+        chapter: "06",
+        part: "PART II · DYNAMIC BEHAVIOR",
+        title: "Poles, zeros & process quirks",
+        subtitle: "Read a model's mathematical structure to anticipate its behavior.",
+        time: "9 MIN",
+        intro: "Poles and zeros are features of a transfer function that help predict speed, stability, and unusual response shapes. You can learn a lot from the model's structure before solving its full response.",
+        sections: `
+          <section class="lesson-section">
+            <div class="section-kicker">01 / THE MODEL'S SIGNATURE</div><h2>What poles and zeros suggest</h2>
+            <p>In a transfer function written as a ratio of polynomials, roots of the denominator are <strong>poles</strong>; roots of the numerator are <strong>zeros</strong>.</p>
+            <div class="term-grid"><div><b>Poles shape natural behavior</b><p>For a stable continuous-time system, poles have negative real parts. A pole near zero often corresponds to a slow mode; a pole with positive real part indicates instability.</p></div><div><b>Zeros shape the path</b><p>Zeros influence how the output initially moves and how signals are filtered. They can create an initial response in the opposite direction.</p></div></div>
+            <div class="equation-card"><div class="equation">G(s) = K(1 + τ<sub>z</sub>s) / [(τ₁s + 1)(τ₂s + 1)]</div><span>This example has two poles and one zero. The values and signs determine the detailed dynamics.</span></div>
+          </section>
+          <section class="lesson-section">
+            <div class="section-kicker">02 / WHEN THE OUTPUT MOVES THE "WRONG" WAY</div><h2>Inverse response</h2>
+            <p>Some processes initially move opposite to their eventual direction after an input change. This is called inverse response. It can happen when competing pathways have different speeds—for instance, a fast effect initially dominates while a slower effect ultimately wins.</p>
+            <div class="insight-strip"><span>INPUT CHANGES</span><b>→</b><span>OUTPUT MOVES AWAY</span><b>→</b><span>SLOWER EFFECT TAKES OVER</span><b>→</b><span>FINAL DIRECTION</span></div>
+            <p>Controllers designed without accounting for this behavior may react too aggressively to the initial movement.</p>
+          </section>
+          <section class="lesson-section">
+            <div class="section-kicker">03 / DEAD TIME AND SIMPLIFICATION</div><h2>Delay is real—and model detail has a cost</h2>
+            <p>A transport delay means an effect takes time to travel from where it is created to where it is measured. In a model, a pure delay of θ appears as <strong>e<sup>−θs</sup></strong>. Delays limit how quickly feedback can safely act.</p>
+            <p>Complex models may include many time constants. For control design or quick analysis, a reduced model can be easier to use—but only if it preserves the dynamics that matter over the time scale of interest.</p>
+            <div class="callout"><span class="callout-icon">↔</span><div><strong>Model to the question.</strong><p>A rough model may be enough for a broad operating decision. Precise control design near a tight constraint often needs more accurate dynamics.</p></div></div>
+          </section>
+          <section class="lesson-section">
+            <div class="section-kicker">04 / MORE THAN ONE INPUT OR OUTPUT</div><h2>Interacting and multivariable processes</h2>
+            <p>In a multivariable process, each manipulated input may affect several controlled outputs. A useful picture is a matrix of paths: each entry describes one input-to-output response. Strong interactions mean changing one valve can disturb multiple targets.</p>
+            <div class="matrix-card"><div class="matrix-title">INPUT-OUTPUT MAP</div><div class="matrix"><span></span><b>Input 1</b><b>Input 2</b><b>Output 1</b><i>G₁₁</i><i>G₁₂</i><b>Output 2</b><i>G₂₁</i><i>G₂₂</i></div><p>Each G<sub>ij</sub> describes how input j affects output i.</p></div>
+            <p>State-space models offer another representation, using internal states to describe the system. They are especially helpful for multiple-input/multiple-output systems and modern control analysis.</p>
+          </section>`,
+        quiz: [
+          { question: "For a stable first-order process, its pole is at s = −1/τ. If τ gets larger, what happens to the pole?", options: ["It moves closer to zero and the response gets slower", "It moves farther left and the response gets slower", "It becomes a zero"], correct: 0, explain: "As τ increases, −1/τ approaches zero. The corresponding mode decays more slowly." },
+          { question: "What is a characteristic sign of inverse response?", options: ["The output initially moves opposite to its eventual direction", "The output has no delay", "The output cannot be measured"], correct: 0, explain: "Inverse response starts in the opposite direction before later moving toward its ultimate response." }
+        ]
+      },
+      {
+        id: "ch7",
+        chapter: "07",
+        part: "PART II · MODELING FROM DATA",
+        title: "Learning models from data",
+        subtitle: "Use experiments and measurements to discover how a process responds.",
+        time: "9 MIN",
+        intro: "When first-principles equations are incomplete or too difficult to build, measured data can reveal a useful process model. A good experiment and careful interpretation matter as much as the fitting method.",
+        sections: `
+          <section class="lesson-section">
+            <div class="section-kicker">01 / DESIGN A USEFUL TEST</div><h2>Excite the process—carefully</h2>
+            <p>To identify a dynamic model, vary an input in a controlled way and record the output over time. A step test is common: make a small, safe input change, then observe the response until it reveals the process's important time scales.</p>
+            <div class="step-list"><div><b>1</b><p><strong>Choose a safe operating point.</strong> Keep the test inside equipment and product constraints.</p></div><div><b>2</b><p><strong>Make a known input change.</strong> Record its magnitude and exact time.</p></div><div><b>3</b><p><strong>Measure the output consistently.</strong> Sample fast enough to see the response and long enough to observe its settling behavior.</p></div><div><b>4</b><p><strong>Account for other changes.</strong> Disturbances during the test can make an input-output relationship misleading.</p></div></div>
+          </section>
+          <section class="lesson-section">
+            <div class="section-kicker">02 / FIT AND CHECK</div><h2>From measurements to a model</h2>
+            <p>A simple empirical model might estimate steady-state gain from the ratio of output and input changes, then estimate a time constant from the response curve. More generally, parameter fitting chooses model values that make predicted outputs close to measured data.</p>
+            <div class="equation-card"><div class="equation">Choose parameters to minimize Σ [measured output − model prediction]²</div><span>Least-squares fitting is common, but a small fitting error alone does not guarantee a useful model.</span></div>
+            <p>Use data not included in the fitting step to validate predictions. Inspect residuals (the differences between measured and predicted values): trends or patterns can signal missing dynamics or disturbances.</p>
+          </section>
+          <section class="lesson-section">
+            <div class="section-kicker">03 / MORE MODELING TOOLS</div><h2>Empirical models beyond a step test</h2>
+            <div class="compare-grid"><article class="compare-card"><div class="compare-heading"><span class="mini-icon">▦</span><h3>Discrete-time models</h3></div><p>Describe how sampled values change from one time step to the next. They align naturally with digital measurements and computer-based control.</p><span class="badge">Sampled signals</span></article><article class="compare-card"><div class="compare-heading"><span class="mini-icon">◇</span><h3>Data-driven estimators</h3></div><p>Regression, neural networks, and soft sensors can infer outputs or properties from correlated measurements when a direct sensor is unavailable.</p><span class="badge">Predictions from measurements</span></article></div>
+            <p class="small-note">Complex models need enough representative data and careful validation. A simpler, interpretable model is often more reliable outside the conditions used for fitting.</p>
+          </section>
+          <section class="lesson-section">
+            <div class="section-kicker">04 / RESPONSIBLE MODELING</div><h2>Ask what the data can support</h2>
+            <p>Every identified model has a validity range: operating conditions, time scales, and disturbances represented in its data. Extrapolating far beyond that range is risky. Keep the experiment safe, document its conditions, and revisit the model when the process changes.</p>
+            <div class="insight-strip"><span>PLAN A SAFE TEST</span><b>→</b><span>COLLECT CLEAN DATA</span><b>→</b><span>FIT A MODEL</span><b>→</b><span>VALIDATE</span></div>
+          </section>`,
+        quiz: [
+          { question: "Why should some data be held back from fitting when possible?", options: ["To check whether the model predicts data it did not learn from", "To make the model more complicated", "To avoid measuring the output"], correct: 0, explain: "Validation data tests whether the model generalizes beyond the observations used to estimate its parameters." },
+          { question: "A fitted model has small average error, but its residuals show a clear repeating pattern. What might this indicate?", options: ["The model may be missing meaningful dynamics or structure", "The model is guaranteed to be perfect", "The input data should be deleted"], correct: 0, explain: "Structured residuals suggest errors are not random; the model may be missing a systematic effect." }
+        ]
+      }
+    ];
+
+    const storageKey = "process-control-field-guide-completed-v1";
+    let completed = new Set();
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
+      if (Array.isArray(saved)) completed = new Set(saved.filter(id => lessons.some(lesson => lesson.id === id)));
+    } catch (error) {
+      console.warn("Could not load saved lesson progress.", error);
+    }
+
+    let activeLessonId = lessons[0].id;
+    const nav = document.getElementById("chapter-nav");
+    const content = document.getElementById("lesson-content");
+    const search = document.getElementById("chapter-search");
+
+    function renderNav(filter = "") {
+      const query = filter.trim().toLowerCase();
+      const filtered = lessons.filter(lesson => (`${lesson.chapter} ${lesson.title} ${lesson.part}`).toLowerCase().includes(query));
+      nav.innerHTML = filtered.map(lesson => `
+        <button class="nav-item ${lesson.id === activeLessonId ? "active" : ""}" type="button" data-lesson="${lesson.id}" aria-current="${lesson.id === activeLessonId ? "page" : "false"}">
+          <span class="nav-number">${lesson.chapter}</span><span class="nav-title">${lesson.title}</span><span class="nav-check" aria-label="${completed.has(lesson.id) ? "Completed" : "Not completed"}">${completed.has(lesson.id) ? "✓" : ""}</span>
+        </button>`).join("") || `<p class="no-results">No lessons match “${escapeHtml(filter)}”.</p>`;
+    }
+
+    function escapeHtml(value) {
+      return value.replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+    }
+
+    function renderQuiz(questions) {
+      return `<section class="lesson-section quiz-section"><div class="section-kicker">CHECK YOUR UNDERSTANDING</div><h2>Quick practice</h2><p>Choose an answer to see the explanation. These are original practice questions for this guide.</p>
+        ${questions.map((item, index) => `<fieldset class="quiz-card" data-question="${index}"><legend><span class="quiz-number">0${index + 1}</span>${item.question}</legend>
+          <div class="quiz-options">${item.options.map((option, optionIndex) => `<label class="quiz-option"><input type="radio" name="q-${activeLessonId}-${index}" value="${optionIndex}"><span>${option}</span></label>`).join("")}</div>
+          <div class="quiz-feedback" aria-live="polite" hidden></div></fieldset>`).join("")}
+      </section>`;
+    }
+
+    function renderLesson(id, shouldFocus = false) {
+      const lesson = lessons.find(item => item.id === id) || lessons[0];
+      activeLessonId = lesson.id;
+      renderNav(search.value);
+      content.innerHTML = `
+        <div class="lesson-header">
+          <div class="breadcrumb"><span>FIELD GUIDE</span><b>/</b><span>${lesson.part}</span></div>
+          <div class="chapter-heading"><div class="chapter-number">${lesson.chapter}</div><div><div class="lesson-time">${lesson.time} READ</div><h1>${lesson.title}</h1><p>${lesson.subtitle}</p></div></div>
+          <div class="intro-card"><span class="intro-mark">“</span><p>${lesson.intro}</p></div>
+        </div>
+        ${lesson.sections}
+        ${renderQuiz(lesson.quiz)}
+        <div class="lesson-actions"><span class="completion-note">${completed.has(lesson.id) ? "Nice work—you’ve completed this lesson." : "Ready to mark this lesson complete?"}</span><button id="complete-button" class="complete-button ${completed.has(lesson.id) ? "is-complete" : ""}" type="button">${completed.has(lesson.id) ? "✓ Completed" : "Mark lesson complete →"}</button></div>
+        <nav class="lesson-pager" aria-label="Previous and next lessons">
+          ${lessons.indexOf(lesson) > 0 ? `<button type="button" data-lesson="${lessons[lessons.indexOf(lesson) - 1].id}">← Previous<span>${lessons[lessons.indexOf(lesson) - 1].title}</span></button>` : `<span></span>`}
+          ${lessons.indexOf(lesson) < lessons.length - 1 ? `<button type="button" data-lesson="${lessons[lessons.indexOf(lesson) + 1].id}">Next lesson →<span>${lessons[lessons.indexOf(lesson) + 1].title}</span></button>` : `<span></span>`}
+        </nav>`;
+      if (lesson.id === "ch5") setupSimulator();
+      if (shouldFocus) document.getElementById("lesson").focus({ preventScroll: true });
+    }
+
+    function updateProgress() {
+      const count = completed.size;
+      document.getElementById("progress-count").textContent = `${count} / ${lessons.length}`;
+      document.getElementById("progress-fill").style.width = `${count / lessons.length * 100}%`;
+      const bar = document.querySelector('[role="progressbar"]');
+      bar.setAttribute("aria-valuemax", String(lessons.length));
+      bar.setAttribute("aria-valuenow", String(count));
+      renderNav(search.value);
+    }
+
+    function setupSimulator() {
+      const gainSlider = document.getElementById("gain-slider");
+      const tauSlider = document.getElementById("tau-slider");
+      const stepSlider = document.getElementById("step-slider");
+      const chart = document.getElementById("response-chart");
+      const summary = document.getElementById("sim-summary");
+      const ns = "http://www.w3.org/2000/svg";
+      const makeSvg = (name, attrs = {}) => {
+        const element = document.createElementNS(ns, name);
+        Object.entries(attrs).forEach(([key, value]) => element.setAttribute(key, value));
+        return element;
+      };
+      function draw() {
+        const gain = Number(gainSlider.value);
+        const tau = Number(tauSlider.value);
+        const step = Number(stepSlider.value);
+        const finalValue = gain * step;
+        const endTime = tau * 5;
+        document.getElementById("gain-value").textContent = gain.toFixed(1);
+        document.getElementById("tau-value").textContent = `${tau.toFixed(1)} min`;
+        document.getElementById("step-value").textContent = step.toFixed(1);
+        chart.replaceChildren();
+        const left = 56, right = 618, top = 18, bottom = 184;
+        for (let index = 0; index <= 4; index++) {
+          const y = top + (bottom - top) * index / 4;
+          chart.appendChild(makeSvg("line", { x1: left, y1: y, x2: right, y2: y, class: "chart-grid" }));
+          const value = finalValue * (1 - index / 4);
+          const label = makeSvg("text", { x: left - 10, y: y + 4, "text-anchor": "end", class: "chart-label" });
+          label.textContent = value.toFixed(1);
+          chart.appendChild(label);
+        }
+        for (let index = 0; index <= 5; index++) {
+          const x = left + (right - left) * index / 5;
+          chart.appendChild(makeSvg("line", { x1: x, y1: top, x2: x, y2: bottom, class: "chart-grid" }));
+          const label = makeSvg("text", { x, y: bottom + 20, "text-anchor": "middle", class: "chart-label" });
+          label.textContent = `${(endTime * index / 5).toFixed(0)}`;
+          chart.appendChild(label);
+        }
+        chart.appendChild(makeSvg("line", { x1: left, y1: bottom, x2: right, y2: bottom, class: "chart-axis" }));
+        chart.appendChild(makeSvg("line", { x1: left, y1: top, x2: left, y2: bottom, class: "chart-axis" }));
+        const path = [];
+        for (let index = 0; index <= 100; index++) {
+          const time = endTime * index / 100;
+          const value = finalValue * (1 - Math.exp(-time / tau));
+          const x = left + (right - left) * index / 100;
+          const y = bottom - (bottom - top) * value / (finalValue || 1);
+          path.push(`${index === 0 ? "M" : "L"}${x.toFixed(2)},${y.toFixed(2)}`);
+        }
+        chart.appendChild(makeSvg("path", { d: path.join(" "), class: "response-path" }));
+        const xLabel = makeSvg("text", { x: (left + right) / 2, y: 226, "text-anchor": "middle", class: "chart-axis-label" });
+        xLabel.textContent = "Time (minutes)";
+        chart.appendChild(xLabel);
+        const yLabel = makeSvg("text", { x: 14, y: 102, "text-anchor": "middle", class: "chart-axis-label", transform: "rotate(-90 14 102)" });
+        yLabel.textContent = "Output change";
+        chart.appendChild(yLabel);
+        summary.innerHTML = `<span>Final output change <strong>${finalValue.toFixed(2)}</strong></span><span>At τ = ${tau.toFixed(1)} min <strong>${(finalValue * 0.632).toFixed(2)}</strong> (≈ 63% of final)</span>`;
+      }
+      [gainSlider, tauSlider, stepSlider].forEach(input => input.addEventListener("input", draw));
+      draw();
+    }
+
+    document.addEventListener("click", event => {
+      const lessonButton = event.target.closest("[data-lesson]");
+      if (lessonButton) {
+        renderLesson(lessonButton.dataset.lesson, true);
+        return;
+      }
+      if (event.target.id === "complete-button") {
+        if (completed.has(activeLessonId)) completed.delete(activeLessonId);
+        else completed.add(activeLessonId);
+        try {
+          localStorage.setItem(storageKey, JSON.stringify([...completed]));
+        } catch (error) {
+          console.warn("Could not save lesson progress.", error);
+        }
+        updateProgress();
+        renderLesson(activeLessonId);
+      }
+    });
+
+    document.addEventListener("change", event => {
+      if (!event.target.matches('.quiz-option input[type="radio"]')) return;
+      const fieldset = event.target.closest(".quiz-card");
+      const question = lessons.find(lesson => lesson.id === activeLessonId).quiz[Number(fieldset.dataset.question)];
+      const selected = Number(event.target.value);
+      const feedback = fieldset.querySelector(".quiz-feedback");
+      feedback.hidden = false;
+      feedback.className = `quiz-feedback ${selected === question.correct ? "correct" : "incorrect"}`;
+      feedback.innerHTML = `<strong>${selected === question.correct ? "That's right." : "Not quite."}</strong> ${question.explain}`;
+    });
+
+    search.addEventListener("input", () => renderNav(search.value));
+    search.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        const first = nav.querySelector("[data-lesson]");
+        if (first) renderLesson(first.dataset.lesson, true);
+      }
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+        event.preventDefault();
+        search.focus();
+      }
+    });
+
+    updateProgress();
+    renderLesson(activeLessonId);
+  </script>
+</body>
+</html>
